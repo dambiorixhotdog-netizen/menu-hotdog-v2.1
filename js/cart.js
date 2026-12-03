@@ -14,12 +14,13 @@ function handleAddToCart(itemId) {
 function openOptionModal(item) {
   const modal = document.getElementById('priceOptionModal');
   document.getElementById('optionModalTitle').innerText = item.name;
+  const showPrices = window.isPricesVisible ? window.isPricesVisible() : true;
 
   document.getElementById('optionModalOptions').innerHTML = item.options.map(opt => `
     <button onclick="selectOptionAndAdd('${item.id}', '${opt.label}', ${opt.price})"
       class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-amber-500/50 p-3 rounded-xl flex items-center justify-between text-left transition-all">
       <span class="text-sm font-semibold text-white">${opt.label}</span>
-      <span class="font-title font-black text-amber-400 text-sm">$${opt.price}</span>
+      ${showPrices ? `<span class="font-title font-black text-amber-400 text-sm">$${opt.price}</span>` : ''}
     </button>
   `).join('');
 
@@ -77,6 +78,7 @@ function changeQty(id, delta) {
 function updateCartUI() {
   const totalItems = calculateCartCount();
   const subtotal = calculateCartSubtotal();
+  const showPrices = window.isPricesVisible ? window.isPricesVisible() : true;
 
   const cartBadge = document.getElementById('cartBadgeCount');
   if (cartBadge) cartBadge.innerText = totalItems;
@@ -84,11 +86,20 @@ function updateCartUI() {
   const mobileBadge = document.getElementById('mobileCartBadge');
   if (mobileBadge) mobileBadge.innerText = totalItems;
 
+  // Barra flotante (total)
   const cartBarTotal = document.getElementById('cartBarTotal');
-  if (cartBarTotal) cartBarTotal.innerText = formatPrice(subtotal);
+  if (cartBarTotal) {
+    cartBarTotal.innerText = showPrices ? formatPrice(subtotal) : '—';
+  }
 
-  document.getElementById('cartSubtotal').innerText = formatPrice(subtotal);
-  document.getElementById('cartTotal').innerText = formatPrice(subtotal);
+  // Bloque de totales del drawer: ocultar completo si no se muestran precios
+  const totalsBox = document.getElementById('cartTotalsBox');
+  if (totalsBox) totalsBox.classList.toggle('hidden', !showPrices);
+
+  const subtotalEl = document.getElementById('cartSubtotal');
+  const totalEl = document.getElementById('cartTotal');
+  if (subtotalEl) subtotalEl.innerText = showPrices ? formatPrice(subtotal) : '—';
+  if (totalEl) totalEl.innerText = showPrices ? formatPrice(subtotal) : '—';
 
   const itemsContainer = document.getElementById('cartItemsContainer');
 
@@ -107,7 +118,7 @@ function updateCartUI() {
     <div class="py-3 flex items-center justify-between gap-3">
       <div class="flex-grow">
         <h4 class="text-sm font-bold text-white leading-tight">${item.name}</h4>
-        <span class="text-xs text-amber-400 font-medium">$${item.price} c/u</span>
+        ${showPrices ? `<span class="text-xs text-amber-400 font-medium">$${item.price} c/u</span>` : ''}
       </div>
       <div class="flex items-center space-x-2 bg-slate-800 rounded-lg p-1 border border-slate-700">
         <button onclick="changeQty('${item.id}', -1)" class="w-6 h-6 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold flex items-center justify-center">
@@ -118,9 +129,7 @@ function updateCartUI() {
           <i class="fa-solid fa-plus"></i>
         </button>
       </div>
-      <div class="text-right min-w-[50px]">
-        <span class="text-sm font-bold text-white">$${item.price * item.qty}</span>
-      </div>
+      ${showPrices ? `<div class="text-right min-w-[50px]"><span class="text-sm font-bold text-white">$${item.price * item.qty}</span></div>` : '<div class="min-w-[50px]"></div>'}
     </div>
   `).join('');
 }

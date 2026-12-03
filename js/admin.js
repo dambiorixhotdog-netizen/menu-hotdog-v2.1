@@ -11,7 +11,8 @@ const WELCOME_DEFAULTS = {
   location_url: "",
   menu_url: "",
   welcome_message: "¡Bienvenido a D'AMBIORIX HOTDOG! Higiene, Calidad y Sabor!!",
-  welcome_enabled: true
+  welcome_enabled: true,
+  show_prices: true
 };
 
 let allProducts = [], allCategories = [];
@@ -82,6 +83,7 @@ async function loadWelcomeSettings() {
     document.getElementById('welcome-location').value = s.location_url || '';
     document.getElementById('welcome-menu-url').value = s.menu_url || '';
     document.getElementById('welcome-enabled').checked = s.welcome_enabled !== false;
+    document.getElementById('welcome-show-prices').checked = s.show_prices !== false;
   } catch (err) {
     console.error('Error cargando site_settings:', err);
   }
@@ -115,6 +117,7 @@ document.getElementById('welcomeForm').addEventListener('submit', async (e) => {
     location_url: document.getElementById('welcome-location').value.trim(),
     menu_url: document.getElementById('welcome-menu-url').value.trim(),
     welcome_enabled: document.getElementById('welcome-enabled').checked,
+    show_prices: document.getElementById('welcome-show-prices').checked,
     updated_at: new Date().toISOString()
   };
 

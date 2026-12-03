@@ -88,7 +88,6 @@ async function confirmOrder() {
     return;
   }
 
-  // Bloquear el botón para evitar doble clic mientras se pide el turno
   const confirmBtn = document.querySelector('button[onclick="confirmOrder()"]');
   if (confirmBtn) {
     confirmBtn.disabled = true;
@@ -96,7 +95,6 @@ async function confirmOrder() {
   }
 
   try {
-    // PEDIR EL TURNO REAL A SUPABASE
     const { data: turnoNum, error: turnoError } = await supabase.rpc('get_next_order_turn');
     
     if (turnoError) throw turnoError;
@@ -135,7 +133,6 @@ async function confirmOrder() {
     console.error("Error al generar turno:", err);
     alert('Hubo un problema al generar tu turno. Por favor intenta de nuevo.');
   } finally {
-    // Restaurar el botón
     if (confirmBtn) {
       confirmBtn.disabled = false;
       confirmBtn.innerHTML = '<i class="fa-brands fa-whatsapp text-lg"></i> Confirmar y Enviar';
@@ -150,7 +147,16 @@ function showTicketModal(order) {
   document.getElementById('ticketType').innerText = order.type;
   document.getElementById('ticketPayment').innerText = order.payment;
   document.getElementById('ticketDate').innerText = order.date;
-  document.getElementById('ticketTotal').innerText = `$${order.total}`;
+
+  const showPrices = window.isPricesVisible ? window.isPricesVisible() : true;
+
+  // Total del ticket: ocultar fila completa si no se muestran precios
+  const ticketTotalEl = document.getElementById('ticketTotal');
+  const ticketTotalRow = ticketTotalEl ? ticketTotalEl.closest('div') : null;
+  if (ticketTotalEl && showPrices) {
+    ticketTotalEl.innerText = `$${order.total}`;
+  }
+  if (ticketTotalRow) ticketTotalRow.classList.toggle('hidden', !showPrices);
 
   const addressRow = document.getElementById('ticketAddressRow');
   const addressText = document.getElementById('ticketAddress');
@@ -181,7 +187,7 @@ function showTicketModal(order) {
   document.getElementById('ticketItemsList').innerHTML = order.items.map(item => `
     <div class="py-1 flex justify-between items-center text-xs">
       <span class="text-slate-300 font-medium">${item.qty}x ${item.name}</span>
-      <span class="text-amber-400 font-bold">$${item.price * item.qty}</span>
+      ${showPrices ? `<span class="text-amber-400 font-bold">$${item.price * item.qty}</span>` : '<span></span>'}
     </div>
   `).join('');
 
@@ -196,6 +202,8 @@ function closeTicketModal() {
 async function sendWhatsAppOrder(orderToSend) {
   const t = orderToSend || AppState.currentTicket;
   if (!t) return;
+
+  const showPrices = window.isPricesVisible ? window.isPricesVisible() : true;
 
   let phone = APP_CONFIG.whatsappPhone;
   try {
@@ -220,10 +228,16 @@ async function sendWhatsAppOrder(orderToSend) {
   message += `*Pago:* ${t.payment}\n\n`;
   message += `*DETALLE DEL PEDIDO:*\n`;
   t.items.forEach(item => {
-    message += `• ${item.qty}x ${item.name} - $${item.price * item.qty}\n`;
+    if (showPrices) {
+      message += `• ${item.qty}x ${item.name} - $${item.price * item.qty}\n`;
+    } else {
+      message += `• ${item.qty}x ${item.name}\n`;
+    }
   });
   if (t.notes) message += `\n*Notas:* ${t.notes}\n`;
-  message += `\n*TOTAL: $${t.total}*`;
+  if (showPrices) {
+    message += `\n*TOTAL: $${t.total}*`;
+  }
 
   window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
 }
