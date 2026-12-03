@@ -30,24 +30,7 @@
       <button onclick="showTab('settings')" id="tab-settings" class="px-4 py-2 rounded-xl font-bold text-slate-400 whitespace-nowrap">Ajustes (WhatsApp)</button>
     </div>
 
-    <!-- FORM PRODUCTO -->
-    <section id="form-section" class="bg-slate-900 p-6 rounded-2xl border border-slate-800 hidden">
-      <h2 class="font-title text-lg text-white font-bold mb-4" id="form-title">Nuevo Producto</h2>
-      <form id="productForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <input type="hidden" id="prod-id">
-        <div><label class="text-xs text-slate-400 font-bold">Nombre</label><input type="text" id="prod-name" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white" required></div>
-        <div><label class="text-xs text-slate-400 font-bold">Precio (DOP)</label><input type="number" id="prod-price" step="0.01" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white" required></div>
-        <div><label class="text-xs text-slate-400 font-bold">Categoría</label><select id="prod-cat" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white"></select></div>
-        <div><label class="text-xs text-slate-400 font-bold">Imagen</label><input type="file" id="prod-img" accept="image/*" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2 text-sm text-slate-300"><img id="img-preview" class="hidden w-16 h-16 object-cover rounded-md mt-2"></div>
-        <div class="md:col-span-2"><label class="text-xs text-slate-400 font-bold">Descripción</label><textarea id="prod-desc" rows="2" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white"></textarea></div>
-        <div class="md:col-span-2 flex items-center gap-2"><input type="checkbox" id="prod-has-variants" class="w-4 h-4 accent-amber-500"><label class="text-sm text-slate-300">¿Variantes?</label></div>
-        <div id="variants-section" class="md:col-span-2 grid grid-cols-2 gap-4 hidden">
-          <div><label class="text-xs text-slate-400">Precio Pequeña</label><input type="number" id="prod-price-small" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white"></div>
-          <div><label class="text-xs text-slate-400">Precio Grande</label><input type="number" id="prod-price-large" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white"></div>
-        </div>
-        <div class="md:col-span-2 flex gap-2 pt-4"><button type="submit" class="bg-amber-500 text-slate-950 font-bold px-6 py-2.5 rounded-xl">Guardar</button><button type="button" onclick="hideProductForm()" class="bg-slate-800 text-white font-bold px-6 py-2.5 rounded-xl">Cancelar</button></div>
-      </form>
-    </section>
+    <!-- ❌ ELIMINADA la <section id="form-section"> porque el formulario ahora vive en un modal -->
 
     <!-- FORM CATEGORÍA -->
     <section id="category-form-section" class="bg-slate-900 p-6 rounded-2xl border border-slate-800 hidden">
@@ -96,7 +79,7 @@
           <label class="text-sm text-slate-300 font-semibold">Mostrar modal de bienvenida a los clientes</label>
         </div>
 
-        <!-- 👇 NUEVO: checkbox para mostrar/ocultar precios -->
+        <!-- Checkbox para mostrar/ocultar precios -->
         <div class="flex items-center gap-2 pt-2 border-t border-slate-800 mt-2">
           <input type="checkbox" id="welcome-show-prices" class="w-4 h-4 accent-amber-500" checked>
           <label class="text-sm text-slate-300 font-semibold">Mostrar precios en el menú público</label>
@@ -138,6 +121,87 @@
       </div>
     </section>
   </main>
+
+  <!-- ============================================================
+       MODAL DE PRODUCTO (Nuevo / Editar)
+       z-[100] para quedar por encima de headers y tablas
+       ============================================================ -->
+  <div
+    id="productModal"
+    class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md overflow-y-auto"
+  >
+    <div class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-slate-900 border border-amber-500/30 shadow-2xl my-8">
+      <!-- Header del modal -->
+      <div class="sticky top-0 z-10 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 flex items-center justify-between rounded-t-2xl">
+        <h2 id="form-title" class="font-title text-lg text-amber-400 font-bold">Nuevo Producto</h2>
+        <button
+          type="button"
+          onclick="hideProductForm()"
+          class="w-9 h-9 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-all"
+          aria-label="Cerrar"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Formulario -->
+      <form id="productForm" class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input type="hidden" id="prod-id">
+
+        <div>
+          <label class="text-xs text-slate-400 font-bold">Nombre</label>
+          <input type="text" id="prod-name" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white" required>
+        </div>
+
+        <div>
+          <label class="text-xs text-slate-400 font-bold">Precio (DOP)</label>
+          <input type="number" id="prod-price" step="0.01" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white" required>
+        </div>
+
+        <div>
+          <label class="text-xs text-slate-400 font-bold">Categoría</label>
+          <select id="prod-cat" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white"></select>
+        </div>
+
+        <div>
+          <label class="text-xs text-slate-400 font-bold">Imagen</label>
+          <input type="file" id="prod-img" accept="image/*" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2 text-sm text-slate-300">
+          <img id="img-preview" class="hidden w-16 h-16 object-cover rounded-md mt-2">
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="text-xs text-slate-400 font-bold">Descripción</label>
+          <textarea id="prod-desc" rows="2" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white"></textarea>
+        </div>
+
+        <div class="md:col-span-2 flex items-center gap-2">
+          <input type="checkbox" id="prod-has-variants" class="w-4 h-4 accent-amber-500">
+          <label for="prod-has-variants" class="text-sm text-slate-300 font-semibold">¿Variantes?</label>
+        </div>
+
+        <div id="variants-section" class="md:col-span-2 grid grid-cols-2 gap-4 hidden">
+          <div>
+            <label class="text-xs text-slate-400 font-bold">Precio Pequeña</label>
+            <input type="number" id="prod-price-small" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white">
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 font-bold">Precio Grande</label>
+            <input type="number" id="prod-price-large" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white">
+          </div>
+        </div>
+
+        <div class="md:col-span-2 flex justify-end gap-3 pt-4 border-t border-slate-800 mt-2">
+          <button type="button" onclick="hideProductForm()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-6 py-2.5 rounded-xl transition-all">
+            Cancelar
+          </button>
+          <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-6 py-2.5 rounded-xl transition-all">
+            Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script type="module" src="js/admin.js"></script>
 </body>
 </html>

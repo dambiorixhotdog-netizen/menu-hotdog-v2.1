@@ -182,15 +182,63 @@ async function loadCategoriesForSelect() {
   document.getElementById('prod-cat').innerHTML = '<option value="">Selecciona...</option>' + allCategories.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
 }
 
-window.showProductForm = () => { 
-  document.getElementById('form-section').classList.remove('hidden'); 
-  document.getElementById('productForm').reset(); 
-  document.getElementById('prod-id').value = ''; 
-  document.getElementById('img-preview').classList.add('hidden'); 
+// ============================================================
+//  MODAL DE PRODUCTO
+// ============================================================
+
+function openProductModal() {
+  const modal = document.getElementById('productModal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  document.body.classList.add('overflow-hidden');
+}
+
+function closeProductModal() {
+  const modal = document.getElementById('productModal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+  document.body.classList.remove('overflow-hidden');
+}
+
+// Botón "+ Nuevo" y modal en modo creación
+window.showProductForm = () => {
+  document.getElementById('productForm').reset();
+  document.getElementById('prod-id').value = '';
+  document.getElementById('img-preview').classList.add('hidden');
+  document.getElementById('img-preview').src = '';
+  document.getElementById('variants-section').classList.add('hidden');
+  document.getElementById('form-title').innerText = 'Nuevo Producto';
+  openProductModal();
 };
 
-window.hideProductForm = () => document.getElementById('form-section').classList.add('hidden');
+// Cerrar modal (Cancelar, X, backdrop por botón)
+window.hideProductForm = () => {
+  closeProductModal();
+};
 
+// Cerrar con tecla Escape
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const modal = document.getElementById('productModal');
+    if (modal && !modal.classList.contains('hidden')) {
+      hideProductForm();
+    }
+  }
+});
+
+// Cerrar al hacer clic fuera del panel (en el backdrop)
+document.addEventListener('DOMContentLoaded', () => {
+  const modal = document.getElementById('productModal');
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) hideProductForm();
+    });
+  }
+});
+
+// Preview de imagen
 document.getElementById('prod-img').addEventListener('change', (e) => { 
   if (e.target.files[0]) { 
     const r = new FileReader(); 
@@ -202,11 +250,17 @@ document.getElementById('prod-img').addEventListener('change', (e) => {
   } 
 });
 
-document.getElementById('prod-has-variants').addEventListener('change', (e) => document.getElementById('variants-section').classList.toggle('hidden', !e.target.checked));
+// Toggle de variantes
+document.getElementById('prod-has-variants').addEventListener('change', (e) => 
+  document.getElementById('variants-section').classList.toggle('hidden', !e.target.checked)
+);
 
+// Submit del formulario (crear/actualizar) — conserva Cloudinary y variantes
 document.getElementById('productForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const id = document.getElementById('prod-id').value, file = document.getElementById('prod-img').files[0], hasVar = document.getElementById('prod-has-variants').checked;
+  const id = document.getElementById('prod-id').value;
+  const file = document.getElementById('prod-img').files[0];
+  const hasVar = document.getElementById('prod-has-variants').checked;
   let imageUrl = null, imagePublicId = null;
   
   if (file) { 
@@ -246,9 +300,43 @@ document.getElementById('productForm').addEventListener('submit', async (e) => {
   else await supabase.from('products').insert([payload]);
   
   alert('Guardado'); 
-  hideProductForm(); 
-  loadData();
+  hideProductForm();   // cierra modal
+  loadData();          // recarga tabla sin recargar la página
 });
+
+// Editar producto → abre modal con datos cargados
+window.editProduct = (id) => { 
+  const p = allProducts.find(x => x.id === id); 
+  if (!p) return; 
+  showProductForm(); 
+  document.getElementById('form-title').innerText = 'Editar Producto'; 
+  document.getElementById('prod-id').value = p.id; 
+  document.getElementById('prod-name').value = p.name; 
+  document.getElementById('prod-price').value = p.price; 
+  document.getElementById('prod-cat').value = p.category_name; 
+  document.getElementById('prod-desc').value = p.description || ''; 
+  if (p.image_url) { 
+    document.getElementById('img-preview').src = p.image_url; 
+    document.getElementById('img-preview').classList.remove('hidden'); 
+  } 
+  if (p.has_variants) { 
+    document.getElementById('prod-has-variants').checked = true; 
+    document.getElementById('variants-section').classList.remove('hidden'); 
+    document.getElementById('prod-price-small').value = p.options[0].price; 
+    document.getElementById('prod-price-large').value = p.options[1].price; 
+  } 
+};
+
+window.deleteProduct = async (id) => { 
+  if (confirm('¿Eliminar?')) { 
+    await supabase.from('products').delete().eq('id', id); 
+    loadData(); 
+  } 
+};
+
+// ============================================================
+//  CATEGORÍAS (sin cambios)
+// ============================================================
 
 window.showCategoryForm = () => { 
   document.getElementById('category-form-section').classList.remove('hidden'); 
@@ -300,35 +388,6 @@ document.getElementById('categoryForm').addEventListener('submit', async (e) => 
   await loadCategoriesForSelect(); 
   loadData();
 });
-
-window.editProduct = (id) => { 
-  const p = allProducts.find(x => x.id === id); 
-  if (!p) return; 
-  showProductForm(); 
-  document.getElementById('form-title').innerText = 'Editar'; 
-  document.getElementById('prod-id').value = p.id; 
-  document.getElementById('prod-name').value = p.name; 
-  document.getElementById('prod-price').value = p.price; 
-  document.getElementById('prod-cat').value = p.category_name; 
-  document.getElementById('prod-desc').value = p.description || ''; 
-  if (p.image_url) { 
-    document.getElementById('img-preview').src = p.image_url; 
-    document.getElementById('img-preview').classList.remove('hidden'); 
-  } 
-  if (p.has_variants) { 
-    document.getElementById('prod-has-variants').checked = true; 
-    document.getElementById('variants-section').classList.remove('hidden'); 
-    document.getElementById('prod-price-small').value = p.options[0].price; 
-    document.getElementById('prod-price-large').value = p.options[1].price; 
-  } 
-};
-
-window.deleteProduct = async (id) => { 
-  if (confirm('¿Eliminar?')) { 
-    await supabase.from('products').delete().eq('id', id); 
-    loadData(); 
-  } 
-};
 
 window.editCategory = (id) => { 
   const c = allCategories.find(x => x.id === id); 

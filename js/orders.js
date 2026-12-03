@@ -150,13 +150,13 @@ function showTicketModal(order) {
 
   const showPrices = window.isPricesVisible ? window.isPricesVisible() : true;
 
-  // Total del ticket: ocultar fila completa si no se muestran precios
+  // Total del ticket: usar el id explícito #ticketTotalRow
+  const ticketTotalRow = document.getElementById('ticketTotalRow');
   const ticketTotalEl = document.getElementById('ticketTotal');
-  const ticketTotalRow = ticketTotalEl ? ticketTotalEl.closest('div') : null;
+  if (ticketTotalRow) ticketTotalRow.classList.toggle('hidden', !showPrices);
   if (ticketTotalEl && showPrices) {
     ticketTotalEl.innerText = `$${order.total}`;
   }
-  if (ticketTotalRow) ticketTotalRow.classList.toggle('hidden', !showPrices);
 
   const addressRow = document.getElementById('ticketAddressRow');
   const addressText = document.getElementById('ticketAddress');
